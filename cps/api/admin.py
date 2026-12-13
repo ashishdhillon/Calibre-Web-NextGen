@@ -299,6 +299,7 @@ def _ui_config_payload():
         "config_default_ui_font_display": getattr(config, "config_default_ui_font_display", ""),
         "config_server_announcement": config.config_server_announcement or "",
         "config_kindle_usb_enabled": bool(getattr(config, "config_kindle_usb_enabled", False)),
+        "config_upload_user_tag": bool(getattr(config, "config_upload_user_tag", False)),
         "config_opds_filename_template": getattr(config, "config_opds_filename_template", "") or "",
         # Shared with the account form so the two settings pages can never
         # disagree about these options again (#886).
@@ -464,6 +465,11 @@ def admin_update_config():
         if not isinstance(enabled, bool):
             return _err("invalid_request", "Kindle USB setting must be a boolean", 400)
         config.config_kindle_usb_enabled = enabled
+    if "config_upload_user_tag" in data:
+        enabled = data["config_upload_user_tag"]
+        if not isinstance(enabled, bool):
+            return _err("invalid_request", "Uploader tag setting must be a boolean", 400)
+        config.config_upload_user_tag = enabled
     for key, value in integer_updates.items():
         setattr(config, key, value)
     for key in _UI_CONFIG_STR:
