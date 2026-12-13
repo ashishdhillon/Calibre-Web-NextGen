@@ -39,7 +39,7 @@ _UI_CONFIG_INT = ("config_books_per_page", "config_random_books",
                   "config_authors_max")
 _UI_CONFIG_STR = ("config_calibre_web_title", "config_default_language",
                   "config_default_locale", "config_server_announcement",
-                  "config_opds_filename_template")
+                  "config_opds_filename_template", "config_upload_tags")
 
 # SPA role key -> the User.role bitmask bit. ROLE_ANONYMOUS is intentionally
 # excluded — it's not an admin-assignable permission.
@@ -300,6 +300,7 @@ def _ui_config_payload():
         "config_server_announcement": config.config_server_announcement or "",
         "config_kindle_usb_enabled": bool(getattr(config, "config_kindle_usb_enabled", False)),
         "config_upload_user_tag": bool(getattr(config, "config_upload_user_tag", False)),
+        "config_upload_tags": getattr(config, "config_upload_tags", "") or "",
         "config_opds_filename_template": getattr(config, "config_opds_filename_template", "") or "",
         # Shared with the account form so the two settings pages can never
         # disagree about these options again (#886).
@@ -475,7 +476,7 @@ def admin_update_config():
     for key in _UI_CONFIG_STR:
         if key in data:
             value = str(data[key] or "")
-            setattr(config, key, strip_whitespaces(value) if key == "config_opds_filename_template" else value)
+            setattr(config, key, strip_whitespaces(value) if key in ("config_opds_filename_template", "config_upload_tags") else value)
     for key, value in font_updates.items():
         setattr(config, key, value)
     try:
